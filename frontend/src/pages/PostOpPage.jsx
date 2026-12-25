@@ -51,13 +51,10 @@ export default function PostOpPage() {
             const data = await res.json()
             setResult(data)
         } catch (err) {
-            setError(err.message)
-            // Fallback for UI demo purposes
-            setResult({
-                risk_percentage: 15,
-                zone: 'Low',
-                message: 'Patient recovery is tracking normally. Continue current medical adherence.'
-            })
+            // Never show an invented risk score when the API is unavailable.
+            console.error(err)
+            setResult(null)
+            setError('No prediction was made: the prediction API is not reachable. Start it with "python src/app.py".')
         } finally {
             setLoading(false)
         }
@@ -188,7 +185,7 @@ export default function PostOpPage() {
                             <div className="result-placeholder glass-card">
                                 <div className="placeholder-icon">📈</div>
                                 <div className="placeholder-title">Awaiting Check-in Data</div>
-                                <p className="placeholder-text">Enter the patient's post-op check-in metrics to assess recovery trajectory and detect complications early.</p>
+                                <p className="placeholder-text">{error || "Enter the patient's post-op check-in metrics to assess recovery trajectory and detect complications early."}</p>
                             </div>
                         )}
 

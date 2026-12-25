@@ -52,13 +52,10 @@ export default function PreOpPage() {
             const data = await res.json()
             setResult(data)
         } catch (err) {
-            setError(err.message)
-            // Fallback for UI demo purposes
-            setResult({
-                risk_percentage: 45,
-                zone: 'Medium',
-                message: 'Fallback active. Moderate risk. Ensure patient adheres to recovery protocols.'
-            })
+            // Never show an invented risk score when the API is unavailable.
+            console.error(err)
+            setResult(null)
+            setError('No prediction was made: the prediction API is not reachable. Start it with "python src/app.py".')
         } finally {
             setLoading(false)
         }
@@ -166,7 +163,7 @@ export default function PreOpPage() {
                             <div className="result-placeholder glass-card">
                                 <div className="placeholder-icon">🫀</div>
                                 <div className="placeholder-title">Awaiting Pre-Op Vitals</div>
-                                <p className="placeholder-text">Enter the patient's vitals and baseline condition to receive a Recovery v4 Model prediction.</p>
+                                <p className="placeholder-text">{error || "Enter the patient's vitals and baseline condition to receive a Recovery v4 Model prediction."}</p>
                             </div>
                         )}
 

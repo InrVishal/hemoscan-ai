@@ -73,19 +73,15 @@ export default function MorphologyPage() {
     const processFile = (file) => {
         const reader = new FileReader();
         reader.onload = (e) => {
-            const isCritical = Math.random() > 0.5;
+            // No image model exists yet, so an uploaded slide must never get a diagnosis.
             const newSample = {
                 id: 'custom-' + Date.now(),
                 label: `Custom Slide (${file.name})`,
                 imgUrl: e.target.result,
-                critical: isCritical,
-                findings: isCritical ? [
-                    { name: 'Atypical Cell Cluster', confidence: '89%', desc: 'AI detected unusual cellular structures. Needs clinical review.', color: 'red', top: '40%', left: '30%' },
-                    { name: 'Morphological Variance', confidence: '74%', desc: 'Irregular morphology detected in the peripheral field.', color: 'amber', top: '70%', left: '60%' }
-                ] : [
-                    { name: 'Normal Morphology', confidence: '92%', desc: 'Cells appear largely unremarkable within this field of view.', color: 'green', top: '50%', left: '50%' }
-                ],
-                summary: `Custom microscopy slide analyzed. Automatically generated preliminary findings indicate ${isCritical ? 'potential anomalies' : 'non-specific or healthy structures'}. Professional pathologist review required.`
+                notAnalyzed: true,
+                critical: false,
+                findings: [],
+                summary: 'This demo has no image-analysis model, so your slide was not analysed and no findings are shown.'
             };
             setActiveSample(newSample);
         };
@@ -133,9 +129,9 @@ export default function MorphologyPage() {
                         <div className="icon-pulse">
                             <span className="dot"></span>
                         </div>
-                        <h1 className="morph-title">Vision AI <span>Scanner</span></h1>
+                        <h1 className="morph-title">Smear Scanner <span>Demo</span></h1>
                     </div>
-                    <p className="morph-subtitle">Our neural networks analyze peripheral blood smear WSIs in real-time, detecting extremely subtle morphological anomalies across millions of pixels.</p>
+                    <p className="morph-subtitle">Interface mock-up only. No image model runs here: the sample slides show pre-written example findings, and uploaded images are not analysed.</p>
                 </div>
 
                 <div className="morph-layout">
@@ -197,7 +193,7 @@ export default function MorphologyPage() {
                                 </div>
                                 <div className="scan-progress-box">
                                     <div className="scan-labels">
-                                        <span className="loading-text">Extracting cell boundaries...</span>
+                                        <span className="loading-text">Playing demo animation...</span>
                                         <span className="percent-text">{progress}%</span>
                                     </div>
                                     <div className="scan-bar-bg">
@@ -233,10 +229,10 @@ export default function MorphologyPage() {
                     <div className="results-panel">
                         {scanState === 'complete' ? (
                             <div className="morph-report glass-card fade-in">
-                                <h2 className="report-title">Analysis Report</h2>
+                                <h2 className="report-title">Example Report (simulated)</h2>
 
                                 <div className={`report-status ${activeSample.critical ? 'critical' : 'normal'}`}>
-                                    {activeSample.critical ? '⚠️ Critical Abnormalities Detected' : '✅ Normal Morphology Confirmed'}
+                                    {activeSample.notAnalyzed ? 'Not analysed' : activeSample.critical ? '⚠️ Example report: abnormal slide' : '✅ Example report: normal slide'}
                                 </div>
 
                                 <div className="findings list">
@@ -244,7 +240,7 @@ export default function MorphologyPage() {
                                         <div key={idx} className={`finding-item border-${finding.color}`} style={{ animationDelay: `${0.3 + (idx * 0.1)}s` }}>
                                             <div className="finding-header">
                                                 <span className="finding-name">{finding.name}</span>
-                                                <span className={`badge badge-${finding.color}`}>{finding.confidence} Match</span>
+                                                <span className={`badge badge-${finding.color}`}>Example</span>
                                             </div>
                                             <p className="finding-desc">{finding.desc}</p>
                                         </div>
@@ -252,7 +248,7 @@ export default function MorphologyPage() {
                                 </div>
 
                                 <div className="ai-summary flex-col">
-                                    <h3>AI Directives</h3>
+                                    <h3>Example summary</h3>
                                     <p>{activeSample.summary}</p>
                                 </div>
                             </div>
@@ -260,7 +256,7 @@ export default function MorphologyPage() {
                             <div className="morph-report-placeholder glass-card">
                                 <div className="placeholder-icon">🔬</div>
                                 <h3>Awaiting Slide</h3>
-                                <p>Initialize the scanner to let the model generate morphological insights.</p>
+                                <p>Pick a sample slide to see an example report.</p>
                             </div>
                         )}
                     </div>

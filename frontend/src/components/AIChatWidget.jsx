@@ -46,7 +46,7 @@ export default function AIChatWidget() {
                             <div className="chat-avatar">🤖</div>
                             <div>
                                 <div style={{ fontWeight: 600, fontSize: '14px' }}>Dr. AI Vega</div>
-                                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.6)' }}>Clinical Assistant</div>
+                                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.6)' }}>Scripted demo, not an AI model</div>
                             </div>
                         </div>
                         <button className="chat-close" onClick={() => setIsOpen(false)}>×</button>

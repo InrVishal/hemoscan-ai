@@ -115,7 +115,7 @@ function XAIRadarChart({ result, inputData }) {
 
     return (
         <div className="radar-container" style={{ width: '100%', height: 260, marginTop: '10px' }}>
-            <div className="rec-title" style={{ textAlign: 'center', marginBottom: '-10px' }}>🎯 AI Feature Attention</div>
+            <div className="rec-title" style={{ textAlign: 'center', marginBottom: '-10px' }}>Distance from Reference Range</div>
             <ResponsiveContainer width="100%" height="100%">
                 <RadarChart cx="50%" cy="50%" outerRadius="65%" data={chartData}>
                     <PolarGrid stroke="var(--border-subtle)" strokeWidth={2} />

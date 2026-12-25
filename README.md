@@ -2,8 +2,7 @@
 
 A clinical decision support prototype that estimates anemia risk and severity from eight routine CBC parameters, and presents it in a dashboard a clinician could actually read.
 
-<!-- Add a screenshot: save one to docs/screenshot.png and uncomment -->
-<!-- ![HemoScan dashboard](docs/screenshot.png) -->
+![HemoScan result for the built-in "Moderate" sample](docs/screenshot.png)
 
 > **Prototype, not a medical device.** The model is trained on a synthetic dataset generated from WHO hemoglobin thresholds, not on patient records. It has never been validated against real clinical outcomes and must not be used for diagnosis.
 
@@ -61,10 +60,15 @@ frontend/                React + Vite dashboard
 
 ## Honest notes on scope
 
-Some parts of the UI are presentation, not inference. The app does not label all of them clearly yet, so they are listed here:
+Some parts of the UI are presentation, not inference. They are labelled in the app and listed here:
 
-- **Smear Scanner** — an animated mock of whole-slide imaging. No image model runs behind it.
+- **Smear Scanner** — an animated mock of whole-slide imaging. No image model runs behind it, and uploaded images are not analysed.
+- **Cohort analysis** — uses fixed hemoglobin thresholds in the browser, not the trained model.
 - **Clinical assistant chat** — scripted responses, not an LLM.
 - **Triage board** — demonstrates queue prioritisation with simulated arrivals.
 
-The CBC predictor and the post-op risk endpoint are real models.
+The CBC predictor is a real trained model. The pre-op and post-op risk pages need `src/models/recovery_model_v4.pkl`, which is not included in this repo; without it the API returns a simple placeholder estimate, marked as such.
+
+## License
+
+[MIT](LICENSE)

@@ -111,7 +111,7 @@ export default function BatchAnalyzePage() {
                     <span className="section-label" style={{ color: '#bc13fe', borderColor: 'rgba(188, 19, 254, 0.3)' }}>🏥 Enterprise Features</span>
                     <h1 className="section-title analyze-title">Hospital Cohort Analysis</h1>
                     <p className="section-subtitle">
-                        Upload bulk CSV records to perform population-level anemia risk stratification instantly.
+                        Upload a CSV to sort a cohort by anemia severity. This page uses fixed hemoglobin thresholds, not the trained model.
                     </p>
                 </div>
 
@@ -182,7 +182,7 @@ export default function BatchAnalyzePage() {
                                             <th>Gender</th>
                                             <th>Hemoglobin</th>
                                             <th>MCV</th>
-                                            <th>AI Diagnosis</th>
+                                            <th>Rule-based Class</th>
                                             <th>Risk Score</th>
                                         </tr>
                                     </thead>

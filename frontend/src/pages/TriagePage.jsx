@@ -102,15 +102,15 @@ export default function TriagePage({ navigate }) {
             <div className="container">
                 <div className="triage-header">
                     <div className="header-text">
-                        <h1 className="triage-title">AI Triage <span>Board</span></h1>
-                        <p className="triage-subtitle">Real-time auto-prioritization of incoming ER bloodwork. Highest risk patients are routed to the top instantly.</p>
+                        <h1 className="triage-title">Triage Board <span>Demo</span></h1>
+                        <p className="triage-subtitle">Demonstrates queue ordering with simulated patients and random risk scores. The highest score moves to the top.</p>
                     </div>
                     <div className="header-actions">
                         <button className="btn-outline" onClick={() => setShowManualForm(true)}>
                             + Manual Entry
                         </button>
                         <button className="btn-primary" onClick={handleAdmit} disabled={isSimulating}>
-                            {isSimulating ? 'Processing...' : '+ Auto Admit'}
+                            {isSimulating ? 'Processing...' : '+ Add Simulated Patient'}
                         </button>
                     </div>
                 </div>
@@ -119,8 +119,8 @@ export default function TriagePage({ navigate }) {
                     <div className="board-header">
                         <div className="col">Patient</div>
                         <div className="col">Status</div>
-                        <div className="col">Predicted Risk</div>
-                        <div className="col">AI Flag</div>
+                        <div className="col">Simulated Risk</div>
+                        <div className="col">Example Flag</div>
                         <div className="col">Arrival Time</div>
                         <div className="col right">Action</div>
                     </div>

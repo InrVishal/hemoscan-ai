@@ -21,6 +21,13 @@ class SurgeryRecoveryModel:
         else:
             print(f"[Surgery Model WARNING] {abs_path} not found.")
 
+    def placeholder_risk(self, prob):
+        # Never let a placeholder number look like a model prediction.
+        result = self.interpret_risk(prob)
+        result["placeholder"] = True
+        result["message"] = "PLACEHOLDER, not a model prediction (trained model unavailable). " + result["message"]
+        return result
+
     def interpret_risk(self, prob):
         percentage = int(prob * 100)
         
@@ -46,7 +53,7 @@ class SurgeryRecoveryModel:
             prob = 0.52 + (data.get("pain_level", 5) * 0.05) - (data.get("mobility_score", 5) * 0.02)
             if prob > 0.99: prob = 0.99
             if prob < 0.01: prob = 0.01
-            return self.interpret_risk(prob)
+            return self.placeholder_risk(prob)
 
         patient_data = {
             "disease": data.get("disease", "general_surgery"),
@@ -82,4 +89,4 @@ class SurgeryRecoveryModel:
         except Exception as e:
             print(f"[Surgery Model Prediction Error] {e}")
             prob = 0.45
-            return self.interpret_risk(prob)
+            return self.placeholder_risk(prob)
