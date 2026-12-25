@@ -45,10 +45,10 @@ const stack = [
 ]
 
 const metrics = [
-    { label: 'Overall Accuracy', value: '98.2%', sub: 'SVM on holdout test set' },
-    { label: 'Precision', value: '97.8%', sub: 'Weighted average' },
-    { label: 'Recall', value: '98.1%', sub: 'Weighted average' },
-    { label: 'F1-Score', value: '97.9%', sub: 'Weighted average' },
+    { label: 'Overall Accuracy', value: '90.2%', sub: 'Random Forest, held-out synthetic data' },
+    { label: 'Precision', value: '92%', sub: 'Weighted average' },
+    { label: 'Recall', value: '90%', sub: 'Weighted average' },
+    { label: 'F1-Score', value: '90%', sub: 'Weighted average' },
 ]
 
 export default function AboutPage({ navigate }) {

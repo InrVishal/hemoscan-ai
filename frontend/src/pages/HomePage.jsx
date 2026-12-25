@@ -1,7 +1,7 @@
 import './HomePage.css'
 
 const stats = [
-    { value: '98.2%', label: 'Model Accuracy', icon: '🎯' },
+    { value: '90.2%', label: 'Accuracy (synthetic data)', icon: '🎯' },
     { value: '4', label: 'Anemia Categories', icon: '🩸' },
     { value: '<2s', label: 'Prediction Time', icon: '⚡' },
     { value: '8', label: 'CBC Parameters', icon: '🔬' },
@@ -76,7 +76,7 @@ export default function HomePage({ navigate }) {
                     </h1>
                     <p className="fade-in-delay-2 hero-subtitle">
                         HemoScan AI is a clinical decision support system that uses machine learning
-                        to analyze CBC blood parameters and predict anemia risk with &gt;98% accuracy —
+                        to analyze CBC blood parameters and predict anemia risk with 90% accuracy on synthetic test data —
                         enabling early, data-driven diagnosis.
                     </p>
                     <div className="fade-in-delay-3 hero-actions">

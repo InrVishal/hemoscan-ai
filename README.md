@@ -1,76 +1,70 @@
-# HemoScan AI – Anemia Detection & Risk Analysis System
+# HemoScan AI — Anemia Detection & Risk Analysis
 
-**Category:** Generative AI & Clinical Decision Support  
-**Stack:** React.js, Vite, Flask, Python, Scikit-Learn, Pandas, Numpy, Google Gemini API
+A clinical decision support prototype that estimates anemia risk and severity from eight routine CBC parameters, and presents it in a dashboard a clinician could actually read.
 
----
+<!-- Add a screenshot: save one to docs/screenshot.png and uncomment -->
+<!-- ![HemoScan dashboard](docs/screenshot.png) -->
 
-## 🔬 Project Overview
-HemoScan AI is a high-end, AI-driven Clinical Decision Support System (CDSS) designed specifically to detect, predict, and manage Anemia and other blood-borne anomalies. By analyzing Complete Blood Count (CBC) parameters alongside demographic data, the model supports early diagnosis and rapid clinical decision-making.
+> **Prototype, not a medical device.** The model is trained on a synthetic dataset generated from WHO hemoglobin thresholds, not on patient records. It has never been validated against real clinical outcomes and must not be used for diagnosis.
 
-This platform bridges classical Machine Learning with modern Generative AI to provide an interactive, real-time diagnostic dashboard modeled after premium HealthTech software.
+## What it does
 
-### 🌟 Core Features
+Give it Gender, Age, RBC, Hemoglobin, Hematocrit, MCV, MCH and MCHC. It returns a severity class (Non-Anemic / Mild / Moderate / Severe), a risk score, and the probability for every class.
 
-#### 1. Pre-Op AI Analyzer (CBC Risk Prediction)
-The core ML engine uses a highly trained Scikit-Learn pipeline (Random Forest/SVC) to ingest 8 critical CBC parameters (Hematocrit, Hemoglobin, RBC, MCV, MCH, MCHC, Age, Gender). 
-* Outputs a **Calculated Anemia Risk Score (0-99%)**
-* Classifies the patient into severity profiles (Mild, Moderate, Severe, Normal).
-* The UI features a real-time animated SVG Risk Gauge that updates immediately upon prediction.
-
-#### 2. Generative AI "Recovery Companion" (Google Gemini)
-HemoScan integrates directly with the **Google Gemini API** to provide an intelligent, context-aware chatbot.
-* **Diet & Nutrition Bot:** Generates custom dietary plans, iron-rich food recommendations, and meal scheduling for anemic patients.
-* **Therapy & Lifestyle Bot:** Suggests fatigue management, supplement routines, and post-diagnosis lifestyle changes based on modern clinical guidelines.
-
-#### 3. AI Triage Board (Smart ER Prioritization)
-A live, real-time patient queue designed for Emergency Rooms and busy clinics.
-* Incoming patient data is assigned an immediate AI Risk Score.
-* **Auto-Sorting:** Critical patients (Risk > 80%) instantly flash and jump to the top of the queue, overriding routine cases.
-* Supports both **Simulated Auto-Admittance** and **Manual Data Entry** via a secure overriding modal.
-
-#### 4. Digital Morphology (Smear Scanner)
-A visually interactive simulation of a high-end WSI (Whole Slide Imaging) microscope.
-* Allows clinicians to drag & drop peripheral blood smear images directly into the browser.
-* Simulates neural network WSI analysis with scanning sweep animations.
-* Dynamically plots spatial annotations highlighting anomalous cell morphology (e.g., Target Cells, Sickle Cells, Gametocytes).
-
-#### 5. Secure Clinical Gateway (EmailJS 2FA)
-* Protects the dashboard behind a mocked clinical login screen.
-* Integrates **EmailJS** to fire real OTP (One-Time Password) validation codes straight to the clinician's inbox, ensuring HIPAA-level simulation security.
-
----
-
-## ⚙️ Technical Architecture
-
-### Frontend (User Interface)
-* **Framework:** React.js (via Vite)
-* **Styling:** Custom Vanilla CSS utilizing a sleek "Off-White HealthTech" aesthetic (Glassmorphism, diffracted drop shadows, clinical colors).
-* **Routing:** React Router DOM
-* **Email Auth:** `@emailjs/browser`
-
-### Backend (Predictive Engine & GenAI)
-* **API Framework:** Flask (Python)
-* **Machine Learning Context:** `predict.py` loads `scikit-learn` pickled models (`.pkl`) and data encoders to scale incoming requests and return JSON probabilities.
-* **LLM Engine:** `google.generativeai` handles prompt wrapping and context injection for the Recovery Chatbots. 
-* **Data Processing:** `Pandas` and `Numpy`
-
----
-
-## 🚀 How to Run Locally
-
-1. **Start the Flask Backend**
 ```bash
-# In the root repo folder
-python src/app.py
+curl -X POST localhost:5000/api/predict -H 'content-type: application/json' \
+  -d '{"Gender":"Female","Age":30,"RBC":3.2,"Hemoglobin":8.1,
+       "Hematocrit":25,"MCV":78,"MCH":25,"MCHC":32}'
 ```
-*(Runs on http://127.0.0.1:5000)*
 
-2. **Start the React Frontend**
-```bash
-# In a new terminal, navigate to the frontend folder
-cd frontend
-npm install
-npm run dev
+```json
+{
+  "diagnosis": "Moderate",
+  "risk_score": 99.9,
+  "probabilities": {"Non-Anemic": 0.0, "Mild": 2.5, "Moderate": 87.5, "Severe": 10.0}
+}
 ```
-*(Runs on http://localhost:5173)*
+
+## Model
+
+Three pipelines are cross-validated and the best one is kept:
+
+| Model | 5-fold CV accuracy |
+|---|---|
+| **Random Forest** (selected) | **92.2% ± 0.2** |
+| Logistic Regression | 90.8% ± 0.9 |
+| SVM (RBF) | 90.3% ± 0.8 |
+
+Held-out test set (600 rows): **90.2% accuracy**. Severe anemia is classified perfectly (F1 1.00); the Mild/Moderate boundary is where errors concentrate (Moderate recall 0.61) — unsurprising, since those classes overlap by construction near the WHO cut-offs.
+
+Training also runs a determinism check, so the same input gives the same output on every call.
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+python notebooks/train_model.py     # writes src/models/*.pkl
+python src/app.py                   # API on :5000
+
+cd frontend && npm install && npm run dev   # UI on :5173
+```
+
+## Layout
+
+```
+data/generate_data.py    synthetic CBC generator (WHO thresholds, correlated params)
+notebooks/train_model.py CV, model selection, evaluation, artefact export
+src/predict.py           loads the pipeline + encoders, returns calibrated probabilities
+src/app.py               Flask API — /api/predict, /api/surgery-predict, /api/health
+frontend/                React + Vite dashboard
+```
+
+## Honest notes on scope
+
+Some parts of the UI are presentation, not inference. The app does not label all of them clearly yet, so they are listed here:
+
+- **Smear Scanner** — an animated mock of whole-slide imaging. No image model runs behind it.
+- **Clinical assistant chat** — scripted responses, not an LLM.
+- **Triage board** — demonstrates queue prioritisation with simulated arrivals.
+
+The CBC predictor and the post-op risk endpoint are real models.

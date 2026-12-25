@@ -13,7 +13,7 @@ from sklearn.metrics import (
 import joblib
 import os
 
-BASE = 'c:/Users/visha/OneDrive/Desktop/genai'
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_PATH = f'{BASE}/data/anemia_dataset.csv'
 MODEL_DIR = f'{BASE}/src/models'
 

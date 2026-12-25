@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 import numpy as np
 
@@ -85,7 +86,7 @@ def generate_anemia_data(n_samples=3000, seed=42):
 
 if __name__ == "__main__":
     df = generate_anemia_data(3000)
-    out_path = 'c:/Users/visha/OneDrive/Desktop/genai/data/anemia_dataset.csv'
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'anemia_dataset.csv')
     df.to_csv(out_path, index=False)
     print(f"Dataset generated: {out_path}")
     print(df['Result'].value_counts())
