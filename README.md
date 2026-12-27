@@ -4,7 +4,7 @@ A clinical decision support prototype that estimates anemia risk and severity fr
 
 ![HemoScan result for the built-in "Moderate" sample](docs/screenshot.png)
 
-> **Prototype, not a medical device.** The model is trained on a synthetic dataset generated from WHO hemoglobin thresholds, not on patient records. It has never been validated against real clinical outcomes and must not be used for diagnosis.
+> **Prototype, not a medical device.** The model is trained on a synthetic dataset generated from WHO hemoglobin thresholds, not on patient records. It has been [tested on real blood counts](#tested-on-real-people), where it missed 18% of people with anemia. It has not been validated in a clinic and must not be used for diagnosis.
 
 ## What it does
 
@@ -34,15 +34,46 @@ Three pipelines are cross-validated and the best one is kept:
 | Logistic Regression | 90.8% ± 0.9 |
 | SVM (RBF) | 90.3% ± 0.8 |
 
-Held-out test set (600 rows): **90.2% accuracy**. Severe anemia is classified perfectly (F1 1.00); the Mild/Moderate boundary is where errors concentrate (Moderate recall 0.61) — unsurprising, since those classes overlap by construction near the WHO cut-offs.
+Held-out synthetic test set (600 rows): **90.2% accuracy**. Severe anemia is classified perfectly (F1 1.00); the Mild/Moderate boundary is where errors concentrate (Moderate recall 0.61) — unsurprising, since those classes overlap by construction near the WHO cut-offs.
 
 Training also runs a determinism check, so the same input gives the same output on every call.
+
+## Tested on real people
+
+Everything above is measured on synthetic data, so I also ran the model on real blood counts from [NHANES 2017–2018](https://wwwn.cdc.gov/nchs/nhanes/), a public US health survey. The people are aged 15 and over and not pregnant.
+
+**1. The synthetic-trained model, on 5,621 real people**
+
+| | Result |
+|---|---|
+| Accuracy | 96.2% (calling everyone healthy scores 89.8%) |
+| People with anemia it caught | **82.0%** (470 of 573) |
+| Healthy people correctly cleared | 99.8% |
+| Moderate cases graded as moderate | **37.3%** (59 of 158; almost all the rest were graded mild) |
+
+The accuracy looks better than on synthetic data, but only because most real people are healthy. The misses matter more, and they have a clear cause. The synthetic generator allows "Non-Anemic" down to 11.0 g/dL for women and 12.0 for men, while the WHO cut-offs are 12.0 and 13.0. All 103 people it missed fall in those gaps.
+
+Severity here is defined by hemoglobin, which is also an input, so a three-line rule using the WHO cut-offs would score 100%. This test checks whether the model learned the right cut-offs. It is not evidence of diagnostic skill.
+
+**2. A harder question: can a routine blood count flag iron deficiency?**
+
+Iron deficiency is confirmed with a separate ferritin test, so the answer isn't already in the inputs. I trained a new model on real people only (5,551 with a ferritin result, 335 of them below 15 µg/L) and tested it on the 30% held out.
+
+| | Held-out AUC |
+|---|---|
+| Hemoglobin alone | 0.881 |
+| **Full blood count** (logistic regression) | **0.930** (95% CI 0.910–0.952) |
+
+At the threshold set on the training data, it catches 76% of iron-deficient people, and about 1 in 3 of the people it flags really are deficient. That could help decide who gets a ferritin test, but not replace one. This model is an experiment and isn't used in the app.
+
+Reproduce it with `python evaluation/nhanes_eval.py`, which downloads the data from the CDC. Full results are in [`evaluation/nhanes_results.json`](evaluation/nhanes_results.json). Survey weights are not applied, so these figures describe the sample, not the US population.
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt
 python notebooks/train_model.py     # writes src/models/*.pkl
+python evaluation/nhanes_eval.py    # optional: test on real NHANES data
 python src/app.py                   # API on :5000
 
 cd frontend && npm install && npm run dev   # UI on :5173
@@ -53,6 +84,7 @@ cd frontend && npm install && npm run dev   # UI on :5173
 ```
 data/generate_data.py    synthetic CBC generator (WHO thresholds, correlated params)
 notebooks/train_model.py CV, model selection, evaluation, artefact export
+evaluation/              test on real blood counts (NHANES 2017–2018)
 src/predict.py           loads the pipeline + encoders, returns calibrated probabilities
 src/app.py               Flask API — /api/predict, /api/surgery-predict, /api/health
 frontend/                React + Vite dashboard

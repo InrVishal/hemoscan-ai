@@ -1,0 +1,77 @@
+{
+  "source": "NHANES 2017-2018 (CDC): DEMO_J, CBC_J, FERTIN_J; unweighted",
+  "synthetic_model_on_real_people": {
+    "people": 5621,
+    "label_counts": {
+      "Non-Anemic": 5048,
+      "Mild": 401,
+      "Moderate": 158,
+      "Severe": 14
+    },
+    "accuracy": 0.9621,
+    "majority_baseline_accuracy": 0.8981,
+    "balanced_accuracy": 0.7608,
+    "recall_by_class": {
+      "Non-Anemic": 0.998,
+      "Mild": 0.7431,
+      "Moderate": 0.3734,
+      "Severe": 0.9286
+    },
+    "anemia_sensitivity": 0.8202,
+    "anemia_specificity": 0.998,
+    "anemic_people_missed": 103,
+    "anemic_people": 573,
+    "confusion_rows_true_cols_predicted": [
+      [
+        5038,
+        10,
+        0,
+        0
+      ],
+      [
+        103,
+        298,
+        0,
+        0
+      ],
+      [
+        0,
+        99,
+        59,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        13
+      ]
+    ],
+    "sensitivity_by_sex": {
+      "Male": 0.8952,
+      "Female": 0.7769
+    }
+  },
+  "iron_deficiency_from_blood_count": {
+    "people": 5551,
+    "iron_deficient": 335,
+    "test_people": 1666,
+    "test_iron_deficient": 101,
+    "cv_auc": {
+      "Logistic regression": 0.935,
+      "Random forest": 0.9295
+    },
+    "selected": "Logistic regression",
+    "test_auc": 0.9304,
+    "test_auc_95ci": [
+      0.9099,
+      0.9517
+    ],
+    "test_auc_hemoglobin_only": 0.8806,
+    "test_auc_women_only": 0.9046,
+    "test_average_precision": 0.5742,
+    "test_sensitivity": 0.7624,
+    "test_specificity": 0.8984,
+    "test_precision": 0.3263
+  }
+}

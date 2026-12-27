@@ -10,3 +10,4 @@ dist/
 src/models/
 .DS_Store
 .next/
+data/nhanes/
