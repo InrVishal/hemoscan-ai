@@ -30,11 +30,11 @@ Three pipelines are cross-validated and the best one is kept:
 
 | Model | 5-fold CV accuracy |
 |---|---|
-| **Random Forest** (selected) | **92.2% ± 0.2** |
-| Logistic Regression | 90.8% ± 0.9 |
-| SVM (RBF) | 90.3% ± 0.8 |
+| **Random Forest** (selected) | **99.8% ± 0.2** |
+| Logistic Regression | 97.5% ± 0.6 |
+| SVM (RBF) | 95.8% ± 0.3 |
 
-Held-out synthetic test set (600 rows): **90.2% accuracy**. Severe anemia is classified perfectly (F1 1.00); the Mild/Moderate boundary is where errors concentrate (Moderate recall 0.61) — unsurprising, since those classes overlap by construction near the WHO cut-offs.
+Held-out synthetic test set (600 rows): **100% accuracy**, every class at F1 1.00. That is not a sign of a strong model. Severity in this dataset is a function of haemoglobin and sex, both of which are inputs, so a perfect score only means the model recovered a rule it was shown. The real test is the section below.
 
 Training also runs a determinism check, so the same input gives the same output on every call.
 
@@ -44,14 +44,27 @@ Everything above is measured on synthetic data, so I also ran the model on real 
 
 **1. The synthetic-trained model, on 5,621 real people**
 
-| | Result |
-|---|---|
-| Accuracy | 96.2% (calling everyone healthy scores 89.8%) |
-| People with anemia it caught | **82.0%** (470 of 573) |
-| Healthy people correctly cleared | 99.8% |
-| Moderate cases graded as moderate | **37.3%** (59 of 158; almost all the rest were graded mild) |
+| | Result | Before the fix below |
+|---|---|---|
+| Accuracy | **99.5%** (calling everyone healthy scores 89.8%) | 96.2% |
+| People with anemia it caught | **98.8%** (566 of 573) | 82.0% |
+| Healthy people correctly cleared | 100.0% (1 of 5,048 misflagged) | 99.8% |
+| Mild cases graded as mild | **98.3%** (394 of 401) | 74.3% |
+| Moderate cases graded as moderate | **88.0%** (139 of 158) | 37.3% |
+| Women with anemia it caught | **100%** | 77.7% |
 
-The accuracy looks better than on synthetic data, but only because most real people are healthy. The misses matter more, and they have a clear cause. The synthetic generator allows "Non-Anemic" down to 11.0 g/dL for women and 12.0 for men, while the WHO cut-offs are 12.0 and 13.0. All 103 people it missed fall in those gaps.
+The first run of this test missed 103 of 573 anemic people, and the misses had one
+cause: the synthetic generator allowed "Non-Anemic" down to 11.0 g/dL for women and
+12.0 for men, while the WHO cut-offs are 12.0 and 13.0. The training labels
+contradicted WHO inside those bands, so the model learned the wrong boundary and
+graded many moderate cases as mild for the same reason. Aligning the generator's
+thresholds with WHO and retraining produced the figures above — the right-hand
+column is the same test before that change.
+
+Severe anemia is the one place it got slightly worse: 12 of 14 caught, against 13
+before. Two people near 8.0 g/dL are now graded moderate instead of severe. With only
+14 severe cases in the survey that difference is one or two people, so I would not
+read much into it either way.
 
 Severity here is defined by hemoglobin, which is also an input, so a three-line rule using the WHO cut-offs would score 100%. This test checks whether the model learned the right cut-offs. It is not evidence of diagnostic skill.
 
@@ -75,6 +88,9 @@ pip install -r requirements.txt
 python notebooks/train_model.py     # writes src/models/*.pkl
 python evaluation/nhanes_eval.py    # optional: test on real NHANES data
 python src/app.py                   # API on :5000
+
+pip install -r requirements-dev.txt
+pytest                              # label/threshold checks on the generator
 
 cd frontend && npm install && npm run dev   # UI on :5173
 ```

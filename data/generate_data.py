@@ -31,13 +31,17 @@ def generate_anemia_data(n_samples=3000, seed=42):
             hct_base = 42.0
             rbc_base = 4.5
 
-        # Set Hb based on severity
+        # Set Hb based on severity, following the WHO cut-offs exactly:
+        # non-pregnant adults are anaemic below 13.0 (men) / 12.0 (women) g/dL,
+        # and severity is mild 11.0-, moderate 8.0-10.9, severe under 8.0.
+        # The non-anaemic floor must be the same cut-off, or the labels
+        # contradict WHO in the 12.0-13.0 (men) and 11.0-12.0 (women) bands.
+        anemia_cutoff = 13.0 if gender == 'Male' else 12.0
         if severity == 'Non-Anemic':
             hb = rng.normal(hb_normal_mean, hb_normal_std)
-            hb = max(hb, 12.0 if gender == 'Male' else 11.0)
+            hb = max(hb, anemia_cutoff)
         elif severity == 'Mild':
-            upper = 13.0 if gender == 'Male' else 12.0
-            hb = rng.uniform(10.0, upper - 0.01)
+            hb = rng.uniform(11.0, anemia_cutoff - 0.01)
         elif severity == 'Moderate':
             hb = rng.uniform(8.0, 10.99)
         else:  # Severe

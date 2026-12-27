@@ -8,48 +8,48 @@
       "Moderate": 158,
       "Severe": 14
     },
-    "accuracy": 0.9621,
+    "accuracy": 0.9948,
     "majority_baseline_accuracy": 0.8981,
-    "balanced_accuracy": 0.7608,
+    "balanced_accuracy": 0.9298,
     "recall_by_class": {
-      "Non-Anemic": 0.998,
-      "Mild": 0.7431,
-      "Moderate": 0.3734,
-      "Severe": 0.9286
+      "Non-Anemic": 0.9998,
+      "Mild": 0.9825,
+      "Moderate": 0.8797,
+      "Severe": 0.8571
     },
-    "anemia_sensitivity": 0.8202,
-    "anemia_specificity": 0.998,
-    "anemic_people_missed": 103,
+    "anemia_sensitivity": 0.9878,
+    "anemia_specificity": 0.9998,
+    "anemic_people_missed": 7,
     "anemic_people": 573,
     "confusion_rows_true_cols_predicted": [
       [
-        5038,
-        10,
-        0,
-        0
-      ],
-      [
-        103,
-        298,
-        0,
-        0
-      ],
-      [
-        0,
-        99,
-        59,
-        0
-      ],
-      [
-        0,
-        0,
+        5047,
         1,
-        13
+        0,
+        0
+      ],
+      [
+        7,
+        394,
+        0,
+        0
+      ],
+      [
+        0,
+        19,
+        139,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        12
       ]
     ],
     "sensitivity_by_sex": {
-      "Male": 0.8952,
-      "Female": 0.7769
+      "Male": 0.9667,
+      "Female": 1.0
     }
   },
   "iron_deficiency_from_blood_count": {
