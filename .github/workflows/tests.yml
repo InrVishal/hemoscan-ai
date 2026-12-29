@@ -1,0 +1,63 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    name: Dataset labels follow the WHO cut-offs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+
+  train:
+    name: Training runs end to end and the model grades WHO cases correctly
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python notebooks/train_model.py
+      - name: Borderline cases that the old thresholds got wrong
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, "src")
+          from predict import AnemiaModel
+
+          model = AnemiaModel()
+          # Each of these sits inside the band where the generator used to
+          # disagree with WHO, and used to come back as Non-Anemic.
+          cases = [
+              ("Female", 11.5, "Mild"),
+              ("Male", 12.5, "Mild"),
+              ("Female", 13.2, "Non-Anemic"),
+              ("Male", 9.0, "Moderate"),
+              ("Female", 6.5, "Severe"),
+          ]
+          failed = []
+          for gender, hb, expected in cases:
+              row = {"Gender": gender, "Age": 30, "RBC": hb / 2.95,
+                     "Hemoglobin": hb, "Hematocrit": hb * 3.0,
+                     "MCV": 87.0, "MCH": 29.0, "MCHC": 33.0}
+              got = model.predict(row)["diagnosis"]
+              print(f"{gender}, Hb {hb} -> {got} (expected {expected})")
+              if got != expected:
+                  failed.append((gender, hb, expected, got))
+          if failed:
+              sys.exit(f"wrong grade for: {failed}")
+          PY

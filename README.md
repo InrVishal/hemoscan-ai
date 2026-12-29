@@ -1,5 +1,7 @@
 # HemoScan AI — Anemia Detection & Risk Analysis
 
+[![tests](https://github.com/InrVishal/hemoscan-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/InrVishal/hemoscan-ai/actions/workflows/tests.yml)
+
 A clinical decision support prototype that estimates anemia risk and severity from eight routine CBC parameters, and presents it in a dashboard a clinician could actually read.
 
 ![HemoScan result for the built-in "Moderate" sample](docs/screenshot.png)
